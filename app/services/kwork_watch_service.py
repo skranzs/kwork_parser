@@ -7,6 +7,7 @@ import random
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import AppConfig
+from app.domain.want_brief import WantBrief
 from app.repositories.seen_want_repository import SeenWantRepository
 from app.services.kwork_http_client import KworkHttpClient
 from app.services.kwork_state_data_parser import KworkStateDataParser
@@ -34,9 +35,10 @@ class KworkWatchService:
         self._notifier = notifier
 
     async def run_forever(self) -> None:
+        fc_list = self._config.filter_category_ids
         logger.info(
-            "Старт мониторинга %s (интервал %.1f–%.1f с)",
-            self._config.projects_url,
+            "Старт мониторинга fc=%s (интервал %.1f–%.1f с)",
+            fc_list,
             self._config.poll_interval_min_sec,
             self._config.poll_interval_max_sec,
         )
@@ -53,30 +55,44 @@ class KworkWatchService:
             await asyncio.sleep(delay)
 
     async def _poll_once(self) -> None:
-        logger.info("Запрос к бирже: %s", self._config.projects_url)
-        html_page = await self._http.fetch_projects_html()
-        wants = self._parser.parse_wants(html_page)
-        if self._config.read_after_fetch_max_sec > 0:
-            read_pause = random.uniform(0.0, self._config.read_after_fetch_max_sec)
-            logger.debug("Пауза после «просмотра» страницы: %.2f с", read_pause)
-            await asyncio.sleep(read_pause)
-        logger.info("Получено заказов в ленте: %s", len(wants))
+        new_wants: list[WantBrief] = []
+        total_in_feed = 0
 
         async with session_scope(self._session_factory) as session:
             repo = SeenWantRepository(session)
             seen_before = await repo.count_all()
             is_bootstrap = seen_before == 0
 
-            new_wants = []
-            for w in wants:
-                if await repo.exists(w.id):
-                    continue
-                await repo.add(w.id)
-                new_wants.append(w)
+            for fc in self._config.filter_category_ids:
+                url = self._config.projects_url_for_fc(fc)
+                logger.info("Запрос к бирже: %s", url)
+                html_page = await self._http.fetch_projects_html(fc)
+                wants = self._parser.parse_wants(html_page, fc)
+                if self._config.read_after_fetch_max_sec > 0:
+                    read_pause = random.uniform(
+                        0.0,
+                        self._config.read_after_fetch_max_sec,
+                    )
+                    logger.debug(
+                        "Пауза после «просмотра» fc=%s: %.2f с",
+                        fc,
+                        read_pause,
+                    )
+                    await asyncio.sleep(read_pause)
+                total_in_feed += len(wants)
+                logger.info("fc=%s: в ленте заказов: %s", fc, len(wants))
+
+                for w in wants:
+                    if await repo.exists(w.id):
+                        continue
+                    await repo.add(w.id)
+                    new_wants.append(w)
+
+        logger.info("Всего заказов по всем fc: %s", total_in_feed)
 
         if is_bootstrap and new_wants:
             logger.info(
-                "Первый запуск: сохранено %s заказов без уведомлений (базовая линия)",
+                "Первый запуск: сохранено %s новых id без уведомлений (базовая линия)",
                 len(new_wants),
             )
             return

@@ -20,7 +20,7 @@ class KworkHttpClient:
         self._client = client
         self._config = config
 
-    async def fetch_projects_html(self) -> str:
+    async def fetch_projects_html(self, filter_category_id: int) -> str:
         """GET списка проектов; перед запросом — случайная пауза."""
         jitter = random.uniform(
             self._config.request_jitter_min_sec,
@@ -29,7 +29,7 @@ class KworkHttpClient:
         await asyncio.sleep(jitter)
 
         headers = self._build_headers()
-        url = self._config.projects_url
+        url = self._config.projects_url_for_fc(filter_category_id)
         logger.debug("HTTP GET %s (jitter=%.2fs)", url, jitter)
         response = await self._client.get(
             url,

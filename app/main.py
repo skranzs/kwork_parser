@@ -45,7 +45,7 @@ async def _async_main() -> None:
         max_redirects=constants.MAX_REDIRECTS,
     ) as http_client:
         kwork_http = KworkHttpClient(http_client, config)
-        parser = KworkStateDataParser(config.kwork_filter_category_id)
+        parser = KworkStateDataParser()
         bot = TelegramNotifyService.create_bot(config.telegram_bot_token)
         notifier = TelegramNotifyService(
             bot,

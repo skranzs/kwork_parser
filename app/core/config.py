@@ -1,6 +1,6 @@
 """Загрузка настроек из окружения."""
 
-from pydantic import Field, HttpUrl
+from pydantic import AliasChoices, Field, HttpUrl, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,7 +20,14 @@ class AppConfig(BaseSettings):
         default="https://kwork.ru",
         alias="KWORK_BASE_URL",
     )
-    kwork_filter_category_id: int = Field(default=41, alias="KWORK_FILTER_CATEGORY_ID")
+    kwork_filter_categories: str = Field(
+        default="41,38",
+        validation_alias=AliasChoices(
+            "KWORK_FILTER_CATEGORY_IDS",
+            "KWORK_FILTER_CATEGORY_ID",
+        ),
+        description="Список fc через запятую, например 41,38",
+    )
 
     poll_interval_min_sec: float = Field(default=45.0, alias="POLL_INTERVAL_MIN_SEC")
     poll_interval_max_sec: float = Field(default=180.0, alias="POLL_INTERVAL_MAX_SEC")
@@ -40,7 +47,19 @@ class AppConfig(BaseSettings):
 
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
+    @computed_field
     @property
-    def projects_url(self) -> str:
+    def filter_category_ids(self) -> list[int]:
+        parts = [p.strip() for p in self.kwork_filter_categories.split(",") if p.strip()]
+        if not parts:
+            return [41, 38]
+        return [int(p) for p in parts]
+
+    def projects_url_for_fc(self, filter_category_id: int) -> str:
         base = str(self.kwork_base_url).rstrip("/")
-        return f"{base}/projects?fc={self.kwork_filter_category_id}"
+        return f"{base}/projects?fc={filter_category_id}"
+
+    def want_view_url(self, want_id: int) -> str:
+        """Публичная страница заказа на Kwork (проверено: HTTP 200)."""
+        base = str(self.kwork_base_url).rstrip("/")
+        return f"{base}/projects/{want_id}/view"

@@ -1,6 +1,5 @@
 """Извлечение JSON window.stateData и списка wants из HTML."""
 
-import json
 import logging
 from json import JSONDecodeError, JSONDecoder
 
@@ -13,10 +12,7 @@ logger = logging.getLogger(__name__)
 class KworkStateDataParser:
     """Парсер встроенного state на странице /projects."""
 
-    def __init__(self, expected_fc: int) -> None:
-        self._expected_fc = expected_fc
-
-    def parse_wants(self, html: str) -> list[WantBrief]:
+    def parse_wants(self, html: str, expected_fc: int) -> list[WantBrief]:
         """Возвращает заказы из stateData; при ошибке — исключение наверх."""
         idx = html.find(constants.STATE_DATA_MARKER)
         if idx < 0:
@@ -34,11 +30,11 @@ class KworkStateDataParser:
 
         url_params = state.get("urlParametersView") or {}
         fc = url_params.get("fc")
-        if fc is not None and int(fc) != self._expected_fc:
+        if fc is not None and int(fc) != expected_fc:
             logger.warning(
                 "В stateData fc=%s, ожидали fc=%s (возможен редирект/куки)",
                 fc,
-                self._expected_fc,
+                expected_fc,
             )
 
         raw_wants = state.get("wants")

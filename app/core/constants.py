@@ -8,12 +8,12 @@ DEFAULT_TIMEOUT_SEC: float = 45.0
 MAX_REDIRECTS: int = 5
 
 # Тексты уведомлений
-MSG_NEW_WANT_HEADER: str = "Новый заказ на бирже Kwork (fc={fc})"
+MSG_NEW_WANT_HEADER: str = "Новый заказ на бирже Kwork"
 MSG_FIELD_TITLE: str = "Название"
-MSG_FIELD_ID: str = "ID"
 MSG_FIELD_BUDGET: str = "Бюджет"
+MSG_FIELD_LINK: str = "Ссылка"
+MSG_LINK_ANCHOR_TEXT: str = "Открыть заказ"
 MSG_FIELD_DESCRIPTION: str = "Описание"
-MSG_LIST_URL: str = "Список"
 MSG_TRUNCATE_DESC: int = 600
 
 # User-Agent pool (ротация снижает однообразие запросов)
