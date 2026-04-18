@@ -57,6 +57,9 @@ class KworkStateDataParser:
                         description=str(item.get("description") or ""),
                         possible_price_limit=_int_or_none(item.get("possiblePriceLimit")),
                         price_limit=_int_or_none(item.get("priceLimit")),
+                        get_price_threshold=_int_or_none(
+                            item.get("getPriceThreshold"),
+                        ),
                     )
                 )
             except (TypeError, ValueError) as e:
@@ -70,6 +73,6 @@ def _int_or_none(value: object) -> int | None:
     if value is None or value == "":
         return None
     try:
-        return int(value)
+        return int(float(value))
     except (TypeError, ValueError):
         return None

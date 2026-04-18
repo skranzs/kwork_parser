@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+data/
+*.sqlite3
+*.db
+.DS_Store

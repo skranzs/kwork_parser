@@ -47,6 +47,23 @@ class AppConfig(BaseSettings):
 
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
 
+    notify_min_budget_rub: int = Field(
+        default=10_000,
+        alias="NOTIFY_MIN_BUDGET_RUB",
+        description="Уведомления только если бюджет (верхняя оценка) >= этого значения",
+    )
+    big_order_budget_rub: int = Field(
+        default=50_000,
+        alias="BIG_ORDER_BUDGET_RUB",
+        description="Порог «жирного» заказа — доп. сообщения",
+    )
+    big_order_extra_messages_count: int = Field(
+        default=3,
+        alias="BIG_ORDER_EXTRA_MESSAGES_COUNT",
+        ge=0,
+        le=20,
+    )
+
     @computed_field
     @property
     def filter_category_ids(self) -> list[int]:

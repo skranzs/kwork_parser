@@ -97,7 +97,16 @@ class KworkWatchService:
             )
             return
 
+        min_rub = self._config.notify_min_budget_rub
         for w in new_wants:
+            if not w.meets_min_budget(min_rub):
+                logger.info(
+                    "Пропуск уведомления want_id=%s: бюджет < %s ₽ (оценка %s)",
+                    w.id,
+                    min_rub,
+                    w.budget_upper_rub(),
+                )
+                continue
             try:
                 await self._notifier.send_new_want(w)
                 logger.info("Уведомление отправлено: want_id=%s", w.id)

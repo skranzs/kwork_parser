@@ -33,12 +33,27 @@ class TelegramNotifyService:
 
     async def send_new_want(self, want: WantBrief) -> None:
         text = self._format_message(want)
+        no_preview = LinkPreviewOptions(is_disabled=True)
         try:
             await self._bot.send_message(
                 chat_id=self._chat_id,
                 text=text,
-                link_preview_options=LinkPreviewOptions(is_disabled=True),
+                link_preview_options=no_preview,
             )
+            if want.is_big_order(self._config.big_order_budget_rub):
+                n = self._config.big_order_extra_messages_count
+                for i in range(n):
+                    await self._bot.send_message(
+                        chat_id=self._chat_id,
+                        text=constants.MSG_BIG_ORDER_ALERT,
+                        link_preview_options=no_preview,
+                    )
+                    logger.debug(
+                        "Доп. сообщение «жирный заказ» %s/%s want_id=%s",
+                        i + 1,
+                        n,
+                        want.id,
+                    )
         except TelegramAPIError:
             logger.exception(
                 "Telegram API error при отправке want_id=%s",

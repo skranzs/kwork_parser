@@ -16,6 +16,9 @@ MSG_LINK_ANCHOR_TEXT: str = "Открыть заказ"
 MSG_FIELD_DESCRIPTION: str = "Описание"
 MSG_TRUNCATE_DESC: int = 600
 
+# Доп. сообщения для крупного заказа (HTML, как у основного сообщения)
+MSG_BIG_ORDER_ALERT: str = "<b>Жирный заказ!!!</b>"
+
 # User-Agent pool (ротация снижает однообразие запросов)
 USER_AGENTS: tuple[str, ...] = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
